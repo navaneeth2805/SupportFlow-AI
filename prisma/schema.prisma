@@ -1,0 +1,438 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+model Workspace {
+  id String @id @db.Uuid
+  key String @unique
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  rowsWorkspaceMember WorkspaceMember[]
+  rowsSession Session[]
+  rowsTeam Team[]
+  rowsCustomer Customer[]
+  rowsTicket Ticket[]
+  rowsTicketMessage TicketMessage[]
+  rowsTicketInteraction TicketInteraction[]
+  rowsInternalNote InternalNote[]
+  rowsKnowledgeArticle KnowledgeArticle[]
+  rowsKnowledgeArticleVersion KnowledgeArticleVersion[]
+  rowsKnowledgePassage KnowledgePassage[]
+  rowsClassification Classification[]
+  rowsAIResponse AIResponse[]
+  rowsEscalation Escalation[]
+  rowsEmailLog EmailLog[]
+  rowsIntegration Integration[]
+  rowsAutomationRule AutomationRule[]
+  rowsAutomationExecution AutomationExecution[]
+  rowsAnalyticsEvent AnalyticsEvent[]
+  rowsErrorLog ErrorLog[]
+  rowsAuditLog AuditLog[]
+  rowsCustomerFeedback CustomerFeedback[]
+  rowsNotification Notification[]
+  rowsJob Job[]
+  rowsWebhookConfiguration WebhookConfiguration[]
+  rowsChatWidgetConfiguration ChatWidgetConfiguration[]
+  rowsAgent Agent[]
+}
+
+model User {
+  id String @id @db.Uuid
+  key String @unique
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  rowsWorkspaceMember WorkspaceMember[]
+  rowsSession Session[]
+  rowsAgent Agent[]
+}
+
+model WorkspaceMember {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_WorkspaceMember_workspaceId")
+  @@index([userId], map: "idx_WorkspaceMember_userId")
+  @@unique([workspaceId, key])
+}
+
+model Session {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_Session_workspaceId")
+  @@index([userId], map: "idx_Session_userId")
+  @@unique([workspaceId, key])
+}
+
+model Team {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_Team_workspaceId")
+  @@unique([workspaceId, key])
+}
+
+model Customer {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  rowsTicket Ticket[]
+  @@index([workspaceId], map: "idx_Customer_workspaceId")
+  @@unique([workspaceId, key])
+}
+
+model Ticket {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  customerId String @db.Uuid
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  rowsTicketMessage TicketMessage[]
+  rowsTicketInteraction TicketInteraction[]
+  rowsInternalNote InternalNote[]
+  rowsClassification Classification[]
+  rowsAIResponse AIResponse[]
+  rowsEscalation Escalation[]
+  rowsEmailLog EmailLog[]
+  rowsAutomationExecution AutomationExecution[]
+  rowsAnalyticsEvent AnalyticsEvent[]
+  rowsErrorLog ErrorLog[]
+  rowsCustomerFeedback CustomerFeedback[]
+  rowsNotification Notification[]
+  rowsJob Job[]
+  @@index([workspaceId], map: "idx_Ticket_workspaceId")
+  @@index([customerId], map: "idx_Ticket_customerId")
+  @@unique([workspaceId, key])
+}
+
+model TicketMessage {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  ticketId String @db.Uuid
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_TicketMessage_workspaceId")
+  @@index([ticketId], map: "idx_TicketMessage_ticketId")
+}
+
+model TicketInteraction {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  ticketId String @db.Uuid
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_TicketInteraction_workspaceId")
+  @@index([ticketId], map: "idx_TicketInteraction_ticketId")
+}
+
+model InternalNote {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  ticketId String? @db.Uuid
+  ticket Ticket? @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_InternalNote_workspaceId")
+  @@index([ticketId], map: "idx_InternalNote_ticketId")
+}
+
+model KnowledgeArticle {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  rowsKnowledgeArticleVersion KnowledgeArticleVersion[]
+  rowsKnowledgePassage KnowledgePassage[]
+  @@index([workspaceId], map: "idx_KnowledgeArticle_workspaceId")
+}
+
+model KnowledgeArticleVersion {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  articleId String @db.Uuid
+  article KnowledgeArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_KnowledgeArticleVersion_workspaceId")
+  @@index([articleId], map: "idx_KnowledgeArticleVersion_articleId")
+}
+
+model KnowledgePassage {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  articleId String @db.Uuid
+  article KnowledgeArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_KnowledgePassage_workspaceId")
+  @@index([articleId], map: "idx_KnowledgePassage_articleId")
+}
+
+model Classification {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  ticketId String @db.Uuid
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_Classification_workspaceId")
+  @@index([ticketId], map: "idx_Classification_ticketId")
+}
+
+model AIResponse {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  ticketId String @db.Uuid
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_AIResponse_workspaceId")
+  @@index([ticketId], map: "idx_AIResponse_ticketId")
+}
+
+model Escalation {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  ticketId String @db.Uuid
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_Escalation_workspaceId")
+  @@index([ticketId], map: "idx_Escalation_ticketId")
+}
+
+model EmailLog {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  ticketId String @db.Uuid
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_EmailLog_workspaceId")
+  @@index([ticketId], map: "idx_EmailLog_ticketId")
+  @@unique([workspaceId, key])
+}
+
+model Integration {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_Integration_workspaceId")
+  @@unique([workspaceId, key])
+}
+
+model AutomationRule {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  rowsAutomationExecution AutomationExecution[]
+  @@index([workspaceId], map: "idx_AutomationRule_workspaceId")
+}
+
+model AutomationExecution {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  ticketId String @db.Uuid
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  ruleId String @db.Uuid
+  rule AutomationRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_AutomationExecution_workspaceId")
+  @@index([ticketId], map: "idx_AutomationExecution_ticketId")
+  @@index([ruleId], map: "idx_AutomationExecution_ruleId")
+  @@unique([workspaceId, key])
+}
+
+model AnalyticsEvent {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  ticketId String? @db.Uuid
+  ticket Ticket? @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_AnalyticsEvent_workspaceId")
+  @@index([ticketId], map: "idx_AnalyticsEvent_ticketId")
+}
+
+model ErrorLog {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  ticketId String? @db.Uuid
+  ticket Ticket? @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_ErrorLog_workspaceId")
+  @@index([ticketId], map: "idx_ErrorLog_ticketId")
+}
+
+model AuditLog {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_AuditLog_workspaceId")
+}
+
+model CustomerFeedback {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  ticketId String @db.Uuid
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_CustomerFeedback_workspaceId")
+  @@index([ticketId], map: "idx_CustomerFeedback_ticketId")
+}
+
+model Notification {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  ticketId String? @db.Uuid
+  ticket Ticket? @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_Notification_workspaceId")
+  @@index([ticketId], map: "idx_Notification_ticketId")
+}
+
+model Job {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  ticketId String @db.Uuid
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_Job_workspaceId")
+  @@index([ticketId], map: "idx_Job_ticketId")
+  @@unique([workspaceId, key])
+}
+
+model WebhookConfiguration {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_WebhookConfiguration_workspaceId")
+  @@unique([workspaceId, key])
+}
+
+model ChatWidgetConfiguration {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_ChatWidgetConfiguration_workspaceId")
+  @@unique([workspaceId, key])
+}
+
+model Agent {
+  id String @id @db.Uuid
+  key String
+  data Json @db.JsonB
+  createdAt String
+  updatedAt String
+  workspaceId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([workspaceId], map: "idx_Agent_workspaceId")
+  @@index([userId], map: "idx_Agent_userId")
+  @@unique([workspaceId, key])
+}

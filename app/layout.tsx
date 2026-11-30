@@ -1,0 +1,1 @@
+import React from 'react';export const metadata={title:'SupportFlow AI · Support workspace',description:'Customer support operations'};export default function Layout({children}:{children:React.ReactNode}){return <html lang="en"><head><link rel="stylesheet" href="/style.css"/></head><body>{children}</body></html>}

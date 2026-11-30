@@ -1,0 +1,1 @@
+import {build} from 'esbuild';await build({entryPoints:['scripts/local-entry.tsx'],bundle:true,minify:true,legalComments:'eof',define:{'process.env.NODE_ENV':'"production"'},outfile:'public/local-app.js',jsx:'automatic',target:'es2022'});

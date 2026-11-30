@@ -1,0 +1,60 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: supportflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: supportflow
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U supportflow"]
+      interval: 4s
+      timeout: 3s
+      retries: 25
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: [queue:/data]
+  api:
+    build: .
+    environment: &backend
+      DATABASE_URL: postgresql://supportflow:${POSTGRES_PASSWORD}@db:5432/supportflow
+      REDIS_URL: redis://redis:6379
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
+      PUBLIC_HTTPS: ${PUBLIC_HTTPS:-0}
+      BIND_HOST: 0.0.0.0
+      PORT: 4310
+      SMTP_ALLOWED_HOSTS: ${SMTP_ALLOWED_HOSTS:-}
+    command: sh -c "npx prisma migrate deploy && npm start"
+    volumes: [localdata:/app/data]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:4310/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  worker:
+    build: .
+    environment: *backend
+    command: npm run worker
+    depends_on:
+      api: {condition: service_healthy}
+  web:
+    build:
+      context: .
+      args:
+        API_ORIGIN: http://api:4310
+    environment:
+      API_ORIGIN: http://api:4310
+    command: ["npx","next","start","--port","3000"]
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  pgdata:
+  queue:
+  localdata:
+
